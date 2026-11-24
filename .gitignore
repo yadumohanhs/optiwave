@@ -1,0 +1,6 @@
+__pycache__/
+*.py[cod]
+*$py.class
+*.iso
+.DS_Store
+Thumbs.db
