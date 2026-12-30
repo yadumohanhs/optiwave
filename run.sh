@@ -1,3 +1,7 @@
 #!/usr/bin/env bash
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-exec python3 "${SCRIPT_DIR}/optiwave.py" "$@"
+if command -v python3 >/dev/null 2>&1; then
+    exec python3 "${SCRIPT_DIR}/optiwave.py" "$@"
+else
+    exec python "${SCRIPT_DIR}/optiwave.py" "$@"
+fi

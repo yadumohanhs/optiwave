@@ -1,0 +1,59 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in OptiWave
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: A clear and concise description of what happened.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: edition
+    attributes:
+      label: Edition
+      options:
+        - Desktop (GTK4 - optiwave.py)
+        - Web (optiwave_web.py)
+        - Audio CD Ripper (optiwave_ripper.py)
+        - Setup / Installer (optiwave_setup.sh / install.sh)
+    validations:
+      required: true
+
+  - type: input
+    id: os
+    attributes:
+      label: Operating System
+      placeholder: e.g. CachyOS / Arch Linux, Ubuntu 24.04, Windows 11, macOS 15
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: Python & mpv versions
+      placeholder: e.g. Python 3.12, mpv 0.38
+    validations:
+      required: false
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Run `...`
+        2. Insert disc / click `...`
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Terminal Output / Logs
+      description: Paste any relevant console output or activity log messages.
+      render: shell
+    validations:
+      required: false

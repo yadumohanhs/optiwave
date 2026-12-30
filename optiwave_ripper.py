@@ -9,6 +9,7 @@ Extracts tracks from optical drives into lossless WAV or FLAC files.
 import os
 import sys
 import glob
+import shutil
 import subprocess
 import time
 import platform
@@ -69,38 +70,55 @@ def rip_audio_cd():
     print(f"Output directory: {dest_dir}")
     print()
 
-    has_cdparanoia = False
-    try:
-        has_cdparanoia = (subprocess.run(["which", "cdparanoia"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0)
-    except Exception:
-        has_cdparanoia = False
+    has_cdparanoia = shutil.which("cdparanoia") is not None
+    success = False
 
     if has_cdparanoia and CURRENT_OS == "Linux":
         print("[*] Using cdparanoia for bit-perfect track extraction...")
         cmd = ["cdparanoia", "-B", "-d", device]
-        subprocess.run(cmd, cwd=dest_dir)
-        print(f"\n[✓] Tracks ripped to: {dest_dir}")
+        try:
+            res = subprocess.run(cmd, cwd=dest_dir)
+            if res.returncode == 0:
+                success = True
+                print(f"\n[✓] Tracks ripped to: {dest_dir}")
+            else:
+                print(f"\n[!] cdparanoia exited with status {res.returncode}.")
+        except Exception as e:
+            print(f"[!] Extraction error: {e}")
     else:
+        if not shutil.which("mpv"):
+            print("[!] Error: Neither 'cdparanoia' (Linux) nor 'mpv' was found in PATH.")
+            print("    Please install mpv (or cdparanoia on Linux) and try again.")
+            return
         print("[*] Using mpv stream extractor (cross-platform mode)...")
         timestamp = time.strftime('%Y%m%d_%H%M%S')
         out_wav = os.path.join(dest_dir, f"Full_Audio_CD_{timestamp}.wav")
         dev_arg = device.rstrip("\\/") if CURRENT_OS == "Windows" else device
         cmd = [
             "mpv",
+            "--no-terminal",
+            "--no-video",
             f"--cdda-device={dev_arg}",
             "cdda://",
-            f"--ao=pcm:file={out_wav}",
-            "--vo=null"
+            "--ao=pcm",
+            f"--ao-pcm-file={out_wav}",
         ]
         print(f"Executing: {' '.join(cmd)}")
         try:
-            subprocess.run(cmd)
-            print(f"\n[✓] Finished extraction to: {out_wav}")
+            res = subprocess.run(cmd)
+            if res.returncode == 0 and os.path.exists(out_wav):
+                success = True
+                print(f"\n[✓] Finished extraction to: {out_wav}")
+            else:
+                print(f"\n[!] mpv extraction failed (exit code {res.returncode}).")
         except Exception as e:
             print(f"[!] Extraction error: {e}")
 
-    print("\nExtraction complete! Opening folder...")
-    open_directory(dest_dir)
+    if success:
+        print("\nExtraction complete! Opening folder...")
+        open_directory(dest_dir)
+    else:
+        print("\nExtraction did not complete successfully.")
 
 if __name__ == "__main__":
     rip_audio_cd()

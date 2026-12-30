@@ -1,0 +1,34 @@
+name: Feature Request
+description: Suggest an enhancement or new feature for OptiWave
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature Summary
+      description: What would you like OptiWave to do?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      multiple: true
+      options:
+        - Desktop UI (GTK4)
+        - Web UI
+        - Visualizer
+        - Optical Drive / Ripping
+        - Cross-Platform Support
+        - Documentation
+    validations:
+      required: false
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Additional Context
+      description: Explain why this would be useful, or share mockups/references.
+    validations:
+      required: false

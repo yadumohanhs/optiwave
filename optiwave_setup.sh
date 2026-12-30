@@ -86,13 +86,17 @@ UDEV
 
 echo -e "${GREEN}[+] Udev rule created at /etc/udev/rules.d/60-cachyos-optical-drive.rules${NC}"
 
-# 4. Apply sysfs settings immediately to active device
-if [ -d "/sys/block/sr0" ]; then
-    echo -e "${BLUE}[*] Applying active sysfs polling to /dev/sr0...${NC}"
-    echo 2000 > /sys/block/sr0/events_poll_msecs 2>/dev/null || true
-    chmod 660 /dev/sr0 2>/dev/null || true
-    chown root:optical /dev/sr0 2>/dev/null || true
-fi
+# 4. Apply sysfs settings immediately to active optical devices
+for sysdir in /sys/block/sr*; do
+    [ -d "$sysdir" ] || continue
+    devname=$(basename "$sysdir")
+    echo -e "${BLUE}[*] Applying active sysfs polling to /dev/${devname}...${NC}"
+    if [ -f "${sysdir}/events_poll_msecs" ]; then
+        echo 2000 > "${sysdir}/events_poll_msecs" 2>/dev/null || true
+    fi
+    chmod 660 "/dev/${devname}" 2>/dev/null || true
+    chown root:optical "/dev/${devname}" 2>/dev/null || true
+done
 
 # Apply USB power setting to initio controller
 for ctrl in /sys/bus/usb/devices/*/power/control; do
@@ -115,14 +119,18 @@ echo -e "${GREEN}[+] Udev rules reloaded and triggered.${NC}"
 
 # 6. Install audiocd-kio for KDE Dolphin Audio CD integration
 echo -e "${BLUE}[*] Checking for KDE Dolphin Audio CD integration (audiocd-kio)...${NC}"
-if ! pacman -Qi audiocd-kio >/dev/null 2>&1; then
-    echo -e "${YELLOW}[!] audiocd-kio is not installed. Installing via pacman...${NC}"
-    echo -e "${YELLOW}    (This enables Dolphin to browse and rip Audio CDs as WAV/FLAC/MP3 directly!)${NC}"
-    pacman -S --noconfirm --needed audiocd-kio cdparanoia libcdio-paranoia flac || {
-        echo -e "${RED}[!] Pacman install failed. Please check internet connection or run: sudo pacman -S audiocd-kio${NC}"
-    }
+if command -v pacman >/dev/null 2>&1; then
+    if ! pacman -Qi audiocd-kio >/dev/null 2>&1; then
+        echo -e "${YELLOW}[!] audiocd-kio is not installed. Installing via pacman...${NC}"
+        echo -e "${YELLOW}    (This enables Dolphin to browse and rip Audio CDs as WAV/FLAC/MP3 directly!)${NC}"
+        pacman -S --noconfirm --needed audiocd-kio cdparanoia libcdio-paranoia flac || {
+            echo -e "${RED}[!] Pacman install failed. Please check internet connection or run: sudo pacman -S audiocd-kio${NC}"
+        }
+    else
+        echo -e "${GREEN}[+] audiocd-kio is already installed.${NC}"
+    fi
 else
-    echo -e "${GREEN}[+] audiocd-kio is already installed.${NC}"
+    echo -e "${YELLOW}[!] 'pacman' not found (non-Arch system). Install 'cdparanoia' and KDE audiocd support via your distro's package manager if needed.${NC}"
 fi
 
 echo -e ""

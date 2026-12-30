@@ -1,1 +1,0 @@
-optiwave_ripper.py

@@ -1,6 +1,30 @@
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Disc images & ripped audio
 *.iso
+*.wav
+*.flac
+Audio_CD_Tracks/
+
+# Runtime / temp files
+*.log
+*.sock
+
+# OS metadata
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# Editors / IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  syntax-check:
+    name: Syntax & Hygiene Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python files
+        run: python3 -m py_compile optiwave.py optiwave_web.py optiwave_ripper.py
+
+      - name: Check shell scripts
+        run: bash -n run.sh install.sh optiwave_setup.sh
+
+      - name: Ensure no hardcoded /home paths
+        run: |
+          if grep -rnE '/home/[a-zA-Z0-9._-]+' . --exclude-dir=.git --exclude-dir=.github --exclude-dir=__pycache__ --exclude=README.md --exclude=CONTRIBUTING.md; then
+            echo "Found hardcoded /home path above."
+            exit 1
+          fi
